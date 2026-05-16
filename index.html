@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MapForge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg: #0b0c10;
+    --surface: #111318;
+    --surface2: #1a1d26;
+    --border: #2a2d3a;
+    --accent: #e8ff47;
+    --accent2: #ff6b35;
+    --text: #e8eaf0;
+    --muted: #6b7080;
+    --danger: #ff4757;
+    --success: #2ecc71;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(232,255,71,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(232,255,71,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Radial glow */
+  body::after {
+    content: '';
+    position: fixed;
+    top: -30%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80vw;
+    height: 60vh;
+    background: radial-gradient(ellipse, rgba(232,255,71,0.07) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 52px;
+    animation: fadeDown 0.8s ease both;
+  }
+
+  .header .tag {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid rgba(232,255,71,0.3);
+    padding: 5px 14px;
+    border-radius: 2px;
+    margin-bottom: 20px;
+  }
+
+  .header h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(56px, 10vw, 96px);
+    letter-spacing: 4px;
+    line-height: 0.9;
+    color: var(--text);
+    margin-bottom: 16px;
+  }
+
+  .header h1 span {
+    color: var(--accent);
+    display: block;
+  }
+
+  .header p {
+    color: var(--muted);
+    font-size: 15px;
+    max-width: 400px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  /* Translate bar */
+  .translate-bar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-bottom: 28px;
+    animation: fadeDown 0.8s 0.1s ease both;
+  }
+
+  .translate-bar label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  #google_translate_element .goog-te-combo {
+    background: var(--surface2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    outline: none;
+  }
+
+  /* Form card */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 40px;
+    animation: fadeUp 0.8s 0.2s ease both;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+
+  /* Form groups */
+  .form-group {
+    margin-bottom: 28px;
+  }
+
+  .form-group label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    margin-bottom: 10px;
+  }
+
+  .form-group label .num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    background: rgba(232,255,71,0.1);
+    color: var(--accent);
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+  }
+
+  input[type="text"], textarea, select {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    -webkit-appearance: none;
+  }
+
+  input[type="text"]:focus, textarea:focus, select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(232,255,71,0.08);
+  }
+
+  input::placeholder, textarea::placeholder {
+    color: var(--muted);
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 120px;
+    line-height: 1.6;
+  }
+
+  /* Map style grid */
+  .style-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 10px;
+  }
+
+  .style-option {
+    display: none;
+  }
+
+  .style-label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 10px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .style-label .icon {
+    font-size: 22px;
+  }
+
+  .style-label:hover {
+    border-color: var(--accent);
+    background: rgba(232,255,71,0.05);
+  }
+
+  .style-option:checked + .style-label {
+    border-color: var(--accent);
+    background: rgba(232,255,71,0.1);
+    color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(232,255,71,0.08);
+  }
+
+  /* Photo upload */
+  .photo-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .photo-slot {
+    aspect-ratio: 1;
+    background: var(--surface2);
+    border: 2px dashed var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .photo-slot:hover {
+    border-color: var(--accent);
+  }
+
+  .photo-slot input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
+  }
+
+  .photo-slot .slot-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    pointer-events: none;
+    color: var(--muted);
+    font-size: 12px;
+    text-align: center;
+    padding: 10px;
+  }
+
+  .photo-slot .slot-placeholder svg {
+    width: 28px;
+    height: 28px;
+    stroke: var(--muted);
+  }
+
+  .photo-slot .preview {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 8px;
+    display: none;
+  }
+
+  .photo-slot.has-image .slot-placeholder { display: none; }
+  .photo-slot.has-image .preview { display: block; }
+
+  .photo-slot .remove-btn {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 24px;
+    height: 24px;
+    background: rgba(0,0,0,0.7);
+    border: none;
+    border-radius: 50%;
+    color: white;
+    font-size: 14px;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    line-height: 1;
+  }
+
+  .photo-slot.has-image .remove-btn { display: flex; }
+
+  /* Divider */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 32px 0;
+  }
+
+  /* Submit */
+  .submit-btn {
+    width: 100%;
+    padding: 18px;
+    background: var(--accent);
+    color: #0b0c10;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 3px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .submit-btn:hover {
+    background: #fff068;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(232,255,71,0.2);
+  }
+
+  .submit-btn:active {
+    transform: translateY(0);
+  }
+
+  .submit-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .submit-btn .btn-loader {
+    display: none;
+    width: 20px;
+    height: 20px;
+    border: 2px solid rgba(0,0,0,0.3);
+    border-top-color: #0b0c10;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    margin: 0 auto;
+  }
+
+  .submit-btn.loading .btn-text { display: none; }
+  .submit-btn.loading .btn-loader { display: block; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 24px;
+    font-size: 14px;
+    font-weight: 500;
+    z-index: 1000;
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .toast.success { border-color: var(--success); color: var(--success); }
+  .toast.error { border-color: var(--danger); color: var(--danger); }
+
+  /* Character counter */
+  .char-count {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    text-align: right;
+    margin-top: 6px;
+  }
+
+  /* Animations */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  /* Google Translate cleanup */
+  .goog-te-banner-frame, .skiptranslate { display: none !important; }
+  body { top: 0 !important; }
+  .goog-te-combo { outline: none !important; }
+
+  @media (max-width: 500px) {
+    .card { padding: 24px 18px; }
+    .photo-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .style-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- Translate bar -->
+  <div class="translate-bar">
+    <label>🌐 Lang:</label>
+    <div id="google_translate_element"></div>
+  </div>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="tag">Map Maker Portal</div>
+    <h1>SHARE YOUR<span>MAP IDEAS</span></h1>
+    <p>Got a vision for the next great map? Drop your ideas below — we're listening.</p>
+  </div>
+
+  <!-- Form Card -->
+  <div class="card">
+
+    <!-- Username -->
+    <div class="form-group">
+      <label><span class="num">1</span> Your Username</label>
+      <input type="text" id="username" placeholder="e.g. xXSniper99Xx" maxlength="32">
+    </div>
+
+    <!-- Map Style -->
+    <div class="form-group">
+      <label><span class="num">2</span> Map Style</label>
+      <div class="style-grid">
+        <input type="radio" name="style" id="s1" value="🏙️ Urban" class="style-option">
+        <label for="s1" class="style-label"><span class="icon">🏙️</span> Urban</label>
+
+        <input type="radio" name="style" id="s2" value="🌿 Nature" class="style-option">
+        <label for="s2" class="style-label"><span class="icon">🌿</span> Nature</label>
+
+        <input type="radio" name="style" id="s3" value="🏜️ Desert" class="style-option">
+        <label for="s3" class="style-label"><span class="icon">🏜️</span> Desert</label>
+
+        <input type="radio" name="style" id="s4" value="❄️ Arctic" class="style-option">
+        <label for="s4" class="style-label"><span class="icon">❄️</span> Arctic</label>
+
+        <input type="radio" name="style" id="s5" value="🏛️ Ancient" class="style-option">
+        <label for="s5" class="style-label"><span class="icon">🏛️</span> Ancient</label>
+
+        <input type="radio" name="style" id="s6" value="🚀 Sci-Fi" class="style-option">
+        <label for="s6" class="style-label"><span class="icon">🚀</span> Sci-Fi</label>
+
+        <input type="radio" name="style" id="s7" value="🏴‍☠️ Naval" class="style-option">
+        <label for="s7" class="style-label"><span class="icon">🏴‍☠️</span> Naval</label>
+
+        <input type="radio" name="style" id="s8" value="🎃 Horror" class="style-option">
+        <label for="s8" class="style-label"><span class="icon">🎃</span> Horror</label>
+
+        <input type="radio" name="style" id="s9" value="⚡ Other" class="style-option">
+        <label for="s9" class="style-label"><span class="icon">⚡</span> Other</label>
+      </div>
+    </div>
+
+    <!-- Details -->
+    <div class="form-group">
+      <label><span class="num">3</span> Map Details</label>
+      <textarea id="details" placeholder="Describe your map idea: layout, gameplay, atmosphere, key areas, objectives..." maxlength="1000"></textarea>
+      <div class="char-count"><span id="charCount">0</span> / 1000</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Photos -->
+    <div class="form-group">
+      <label><span class="num">4</span> Inspiration Photos <span style="color:var(--muted);font-size:10px;margin-left:4px">(up to 3)</span></label>
+      <div class="photo-grid">
+        <div class="photo-slot" id="slot0">
+          <input type="file" accept="image/*" onchange="handlePhoto(this, 0)">
+          <div class="slot-placeholder">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            Add photo
+          </div>
+          <img class="preview" id="preview0" alt="">
+          <button class="remove-btn" onclick="removePhoto(0)">×</button>
+        </div>
+        <div class="photo-slot" id="slot1">
+          <input type="file" accept="image/*" onchange="handlePhoto(this, 1)">
+          <div class="slot-placeholder">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            Add photo
+          </div>
+          <img class="preview" id="preview1" alt="">
+          <button class="remove-btn" onclick="removePhoto(1)">×</button>
+        </div>
+        <div class="photo-slot" id="slot2">
+          <input type="file" accept="image/*" onchange="handlePhoto(this, 2)">
+          <div class="slot-placeholder">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            Add photo
+          </div>
+          <img class="preview" id="preview2" alt="">
+          <button class="remove-btn" onclick="removePhoto(2)">×</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Submit -->
+    <button class="submit-btn" id="submitBtn" onclick="submitIdea()">
+      <span class="btn-text">🗺️ SEND YOUR IDEA</span>
+      <div class="btn-loader"></div>
+    </button>
+
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Google Translate -->
+<script type="text/javascript">
+  function googleTranslateElementInit() {
+    new google.translate.TranslateElement({
+      pageLanguage: 'en',
+      layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
+      autoDisplay: false
+    }, 'google_translate_element');
+  }
+</script>
+<script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+<script>
+  const WEBHOOK = 'https://discord.com/api/webhooks/1505240979421270028/7ixXyyqgRxZNhNn0-cQXZHE_7pCCIDVM4YqufjJDirScuQUxcKOlwuvHQ3ZNor85-WIN';
+
+  const photos = [null, null, null];
+
+  // Character counter
+  document.getElementById('details').addEventListener('input', function() {
+    document.getElementById('charCount').textContent = this.value.length;
+  });
+
+  function handlePhoto(input, idx) {
+    const file = input.files[0];
+    if (!file) return;
+    if (file.size > 8 * 1024 * 1024) {
+      showToast('❌ Image too large (max 8MB)', 'error');
+      input.value = '';
+      return;
+    }
+    photos[idx] = file;
+    const reader = new FileReader();
+    reader.onload = e => {
+      document.getElementById('preview' + idx).src = e.target.result;
+      document.getElementById('slot' + idx).classList.add('has-image');
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function removePhoto(idx) {
+    photos[idx] = null;
+    document.getElementById('preview' + idx).src = '';
+    document.getElementById('slot' + idx).classList.remove('has-image');
+    const slot = document.getElementById('slot' + idx);
+    const input = slot.querySelector('input[type="file"]');
+    input.value = '';
+  }
+
+  function showToast(msg, type = 'success') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast ' + type;
+    void t.offsetWidth;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3500);
+  }
+
+  async function fileToBase64(file) {
+    return new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onload = () => res(r.result.split(',')[1]);
+      r.onerror = rej;
+      r.readAsDataURL(file);
+    });
+  }
+
+  async function submitIdea() {
+    const username = document.getElementById('username').value.trim();
+    const styleEl = document.querySelector('input[name="style"]:checked');
+    const details = document.getElementById('details').value.trim();
+
+    if (!username) return showToast('⚠️ Please enter your username', 'error');
+    if (!styleEl) return showToast('⚠️ Please select a map style', 'error');
+    if (!details) return showToast('⚠️ Please describe your idea', 'error');
+
+    const btn = document.getElementById('submitBtn');
+    btn.classList.add('loading');
+    btn.disabled = true;
+
+    try {
+      const style = styleEl.value;
+      const photoFiles = photos.filter(Boolean);
+
+      // Build Discord embed
+      const embed = {
+        title: '🗺️ New Map Idea!',
+        color: 0xe8ff47 & 0xFFFFFF, // yellow
+        fields: [
+          { name: '👤 Username', value: username, inline: true },
+          { name: '🎨 Style', value: style, inline: true },
+          { name: '📝 Details', value: details }
+        ],
+        footer: { text: 'MapForge Idea Portal • ' + new Date().toLocaleString() },
+        thumbnail: { url: 'https://cdn3.emoji.gg/emojis/map.png' }
+      };
+
+      if (photoFiles.length > 0) {
+        // Use multipart/form-data to attach images
+        const formData = new FormData();
+        const payload = { embeds: [embed], username: 'MapForge Bot', avatar_url: '' };
+
+        // First send the embed
+        await fetch(WEBHOOK + '?wait=true', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        // Then send each photo as separate message
+        for (let i = 0; i < photoFiles.length; i++) {
+          const fd = new FormData();
+          fd.append('file', photoFiles[i], photoFiles[i].name);
+          fd.append('payload_json', JSON.stringify({
+            content: `📸 **Inspiration photo ${i + 1}/${photoFiles.length}** from **${username}**`,
+            username: 'MapForge Bot'
+          }));
+          await fetch(WEBHOOK, { method: 'POST', body: fd });
+        }
+      } else {
+        await fetch(WEBHOOK + '?wait=true', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ embeds: [embed], username: 'MapForge Bot' })
+        });
+      }
+
+      showToast('✅ Idea sent successfully!', 'success');
+
+      // Reset form
+      document.getElementById('username').value = '';
+      document.querySelectorAll('input[name="style"]').forEach(r => r.checked = false);
+      document.getElementById('details').value = '';
+      document.getElementById('charCount').textContent = '0';
+      [0,1,2].forEach(removePhoto);
+
+    } catch (err) {
+      console.error(err);
+      showToast('❌ Failed to send. Try again.', 'error');
+    }
+
+    btn.classList.remove('loading');
+    btn.disabled = false;
+  }
+</script>
+</body>
+</html>
